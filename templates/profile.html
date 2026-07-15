@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Your Profile Settings</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="weight" class="form-label">Weight (kg)</label>
+                                <input type="number" step="0.1" class="form-control" id="weight" name="weight" 
+                                       value="{{ profile.weight if profile }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="height" class="form-label">Height (cm)</label>
+                                <input type="number" step="0.1" class="form-control" id="height" name="height" 
+                                       value="{{ profile.height if profile }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="age" class="form-label">Age</label>
+                                <input type="number" class="form-control" id="age" name="age" 
+                                       value="{{ profile.age if profile }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="gender" class="form-label">Gender</label>
+                                <select class="form-select" id="gender" name="gender" required>
+                                    <option value="male" {% if profile and profile.gender == 'male' %}selected{% endif %}>Male</option>
+                                    <option value="female" {% if profile and profile.gender == 'female' %}selected{% endif %}>Female</option>
+                                    <option value="other" {% if profile and profile.gender == 'other' %}selected{% endif %}>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="activity_level" class="form-label">Activity Level</label>
+                        <select class="form-select" id="activity_level" name="activity_level" required>
+                            <option value="sedentary" {% if profile and profile.activity_level == 'sedentary' %}selected{% endif %}>Sedentary (little or no exercise)</option>
+                            <option value="light" {% if profile and profile.activity_level == 'light' %}selected{% endif %}>Light (exercise 1-3 times/week)</option>
+                            <option value="moderate" {% if profile and profile.activity_level == 'moderate' %}selected{% endif %}>Moderate (exercise 3-5 times/week)</option>
+                            <option value="active" {% if profile and profile.activity_level == 'active' %}selected{% endif %}>Active (exercise 6-7 times/week)</option>
+                            <option value="very_active" {% if profile and profile.activity_level == 'very_active' %}selected{% endif %}>Very Active (hard exercise daily)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="goal" class="form-label">Goal</label>
+                        <select class="form-select" id="goal" name="goal" required>
+                            <option value="lose" {% if profile and profile.goal == 'lose' %}selected{% endif %}>Lose Weight</option>
+                            <option value="maintain" {% if profile and profile.goal == 'maintain' %}selected{% endif %}>Maintain Weight</option>
+                            <option value="gain" {% if profile and profile.goal == 'gain' %}selected{% endif %}>Gain Weight</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="target_weight" class="form-label">Target Weight (kg)</label>
+                        <input type="number" step="0.1" class="form-control" id="target_weight" name="target_weight" 
+                               value="{{ profile.target_weight if profile }}" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Save Profile</button>
+                </form>
+            </div>
+        </div>
+
+        {% if profile %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Your Health Metrics</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>BMI:</strong> {{ profile.calculate_bmi() }}</p>
+                <p><strong>BMR (Basal Metabolic Rate):</strong> {{ "%.0f"|format(profile.calculate_bmr()) }} calories/day</p>
+                <p><strong>Daily Calorie Target:</strong> {{ profile.daily_calorie_target }} calories/day</p>
+                <p><strong>Daily Water Target:</strong> {{ profile.daily_water_target }} glasses</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

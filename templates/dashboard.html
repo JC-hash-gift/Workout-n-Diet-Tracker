@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Fitness Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-links button {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-links button:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-title {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-sub {
+            font-size: 0.8rem;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        /* Main Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Food Entries List */
+        .entries-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .entry-item {
+            background: #f8f9fa;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .entry-info h4 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .entry-info p {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .entry-calories {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* Workout Entries */
+        .workout-item {
+            background: #f8f9fa;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* History Section */
+        .history-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .history-chart {
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        .history-bars {
+            display: flex;
+            gap: 10px;
+            min-width: 600px;
+        }
+
+        .bar-container {
+            flex: 1;
+            text-align: center;
+        }
+
+        .bar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 150px;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            transition: height 0.3s;
+        }
+
+        .bar-label {
+            font-size: 0.7rem;
+            color: #666;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close {
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏋️ Fitness Tracker</h1>
+        <div class="nav-links">
+            <span id="user-name"></span>
+            <button onclick="showProfile()">Profile</button>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-title">Daily Calories</div>
+                <div class="stat-value" id="calories-consumed">0</div>
+                <div class="stat-sub">Goal: <span id="calorie-goal">2000</span></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="calorie-progress" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Calories Burned</div>
+                <div class="stat-value" id="calories-burned">0</div>
+                <div class="stat-sub">From workouts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Net Calories</div>
+                <div class="stat-value" id="net-calories">0</div>
+                <div class="stat-sub">Consumed - Burned</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Macros (g)</div>
+                <div class="stat-value" id="macros">0</div>
+                <div class="stat-sub">P: <span id="protein">0</span> | C: <span id="carbs">0</span> | F: <span id="fat">0</span></div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-grid">
+            <!-- Add Food -->
+            <div class="card">
+                <h3>🍎 Add Food</h3>
+                <form id="add-food-form">
+                    <div class="form-group">
+                        <label>Select Food</label>
+                        <select id="food-select" required>
+                            <option value="">Loading foods...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Servings</label>
+                        <input type="number" step="0.5" id="servings" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Meal Type</label>
+                        <select id="meal-type">
+                            <option value="breakfast">Breakfast</option>
+                            <option value="lunch">Lunch</option>
+                            <option value="dinner">Dinner</option>
+                            <option value="snack">Snack</option>
+                        </select>
+                    </div>
+                    <button type="submit">Add Food</button>
+                </form>
+            </div>
+
+            <!-- Add Workout -->
+            <div class="card">
+                <h3>🏃 Add Workout</h3>
+                <form id="add-workout-form">
+                    <div class="form-group">
+                        <label>Select Workout</label>
+                        <select id="workout-select" required>
+                            <option value="">Loading workouts...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Duration (minutes)</label>
+                        <input type="number" id="duration" value="30" required>
+                    </div>
+                    <button type="submit">Add Workout</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Today's Entries -->
+        <div class="card">
+            <h3>📝 Today's Log</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h4>Food Entries</h4>
+                    <div id="food-entries-list" class="entries-list">
+                        <p>No food entries yet</p>
+                    </div>
+                </div>
+                <div>
+                    <h4>Workouts</h4>
+                    <div id="workouts-list" class="entries-list">
+                        <p>No workouts yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div class="history-section">
+            <h3>📊 Last 7 Days History</h3>
+            <div id="history-chart" class="history-chart">
+                <div class="history-bars" id="history-bars"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Your Profile</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="profile-info"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentUserId = null;
+
+        // Load dashboard data
+        async function loadDashboard() {
+            await loadDailySummary();
+            await loadFoods();
+            await loadWorkouts();
+            await loadHistory();
+        }
+
+        // Load daily summary
+        async function loadDailySummary() {
+            try {
+                const response = await fetch('/api/daily/summary');
+                const data = await response.json();
+                
+                document.getElementById('calories-consumed').textContent = Math.round(data.total_calories);
+                document.getElementById('calorie-goal').textContent = Math.round(data.calorie_goal);
+                document.getElementById('calories-burned').textContent = Math.round(data.calories_burned);
+                document.getElementById('net-calories').textContent = Math.round(data.net_calories);
+                document.getElementById('protein').textContent = Math.round(data.total_protein);
+                document.getElementById('carbs').textContent = Math.round(data.total_carbs);
+                document.getElementById('fat').textContent = Math.round(data.total_fat);
+                document.getElementById('macros').textContent = `${Math.round(data.total_protein + data.total_carbs + data.total_fat)}`;
+                
+                const progress = (data.total_calories / data.calorie_goal) * 100;
+                document.getElementById('calorie-progress').style.width = Math.min(progress, 100) + '%';
+                
+                // Display food entries
+                const foodList = document.getElementById('food-entries-list');
+                if (data.food_entries && data.food_entries.length > 0) {
+                    foodList.innerHTML = data.food_entries.map(entry => `
+                        <div class="entry-item">
+                            <div class="entry-info">
+                                <h4>${entry.food_name} (${entry.meal_type})</h4>
+                                <p>${entry.servings} serving(s)</p>
+                            </div>
+                            <div class="entry-calories">${Math.round(entry.calories)} cal</div>
+                        </div>
+                    `).join('');
+                } else {
+                    foodList.innerHTML = '<p>No food entries yet</p>';
+                }
+                
+                // Display workouts
+                const workoutList = document.getElementById('workouts-list');
+                if (data.workouts && data.workouts.length > 0) {
+                    workoutList.innerHTML = data.workouts.map(workout => `
+                        <div class="workout-item">
+                            <div class="entry-info">
+                                <h4>${workout.workout_name}</h4>
+                                <p>${workout.duration_minutes} minutes</p>
+                            </div>
+                            <div class="entry-calories">${Math.round(workout.calories_burned)} cal burned</div>
+                        </div>
+                    `).join('');
+                } else {
+                    workoutList.innerHTML = '<p>No workouts yet</p>';
+                }
+            } catch (error) {
+                console.error('Error loading summary:', error);
+            }
+        }
+
+        // Load foods
+        async function loadFoods() {
+            try {
+                const response = await fetch('/api/foods');
+                const foods = await response.json();
+                const select = document.getElementById('food-select');
+                select.innerHTML = '<option value="">Select a food...</option>' + 
+                    foods.map(food => `<option value="${food.id}">${food.name} - ${food.kcal_per_100g} cal/100g</option>`).join('');
+            } catch (error) {
+                console.error('Error loading foods:', error);
+            }
+        }
+
+        // Load workouts
+        async function loadWorkouts() {
+            try {
+                const response = await fetch('/api/workouts');
+                const workouts = await response.json();
+                const select = document.getElementById('workout-select');
+                select.innerHTML = '<option value="">Select a workout...</option>' + 
+                    workouts.map(workout => `<option value="${workout.id}">${workout.name} - ${workout.calories_per_hour} cal/hour</option>`).join('');
+            } catch (error) {
+                console.error('Error loading workouts:', error);
+            }
+        }
+
+        // Add food
+        document.getElementById('add-food-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const foodId = document.getElementById('food-select').value;
+            const servings = parseFloat(document.getElementById('servings').value);
+            const mealType = document.getElementById('meal-type').value;
+            
+            if (!foodId) {
+                alert('Please select a food');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/daily/food', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({food_id: parseInt(foodId), servings: servings, meal_type: mealType})
+                });
+                
+                if (response.ok) {
+                    alert('Food added successfully!');
+                    document.getElementById('add-food-form').reset();
+                    loadDashboard();
+                } else {
+                    const error = await response.json();
+                    alert('Error: ' + error.error);
+                }
+            } catch (error) {
+                console.error('Error adding food:', error);
+            }
+        });
+        
+        // Add workout
+        document.getElementById('add-workout-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const workoutId = document.getElementById('workout-select').value;
+            const duration = parseInt(document.getElementById('duration').value);
+            
+            if (!workoutId) {
+                alert('Please select a workout');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/daily/workout', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({workout_id: parseInt(workoutId), duration_minutes: duration})
+                });
+                
+                if (response.ok) {
+                    alert('Workout added successfully!');
+                    document.getElementById('add-workout-form').reset();
+                    loadDashboard();
+                } else {
+                    const error = await response.json();
+                    alert('Error: ' + error.error);
+                }
+            } catch (error) {
+                console.error('Error adding workout:', error);
+            }
+        });
+        
+        // Load history
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/history?days=7');
+                const history = await response.json();
+                
+                const barsContainer = document.getElementById('history-bars');
+                if (history.length > 0) {
+                    const maxCalories = Math.max(...history.map(h => h.calories_consumed));
+                    barsContainer.innerHTML = history.map(day => `
+                        <div class="bar-container">
+                            <div class="bar" style="height: ${(day.calories_consumed / maxCalories) * 150}px"></div>
+                            <div class="bar-label">${new Date(day.date).toLocaleDateString()}</div>
+                            <div class="bar-label">${Math.round(day.calories_consumed)} cal</div>
+                        </div>
+                    `).join('');
+                } else {
+                    barsContainer.innerHTML = '<p>No history data available</p>';
+                }
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+        
+        // Show profile
+        async function showProfile() {
+            try {
+                const response = await fetch('/api/user/profile');
+                const user = await response.json();
+                
+                const profileInfo = document.getElementById('profile-info');
+                profileInfo.innerHTML = `
+                    <p><strong>Name:</strong> ${user.name}</p>
+                    <p><strong>Email:</strong> ${user.email}</p>
+                    <p><strong>Age:</strong> ${user.age}</p>
+                    <p><strong>Sex:</strong> ${user.sex}</p>
+                    <p><strong>Weight:</strong> ${user.weight_kg} kg</p>
+                    <p><strong>Height:</strong> ${user.height_cm} cm</p>
+                    <p><strong>BMI:</strong> ${user.bmi}</p>
+                    <p><strong>BMR:</strong> ${user.bmr} cal/day</p>
+                    <p><strong>TDEE:</strong> ${user.tdee} cal/day</p>
+                    <p><strong>Daily Calorie Goal:</strong> ${user.daily_calorie_goal} cal</p>
+                    <p><strong>Goal:</strong> ${user.goal}</p>
+                `;
+                
+                document.getElementById('profile-modal').style.display = 'flex';
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+        
+        function closeModal() {
+            document.getElementById('profile-modal').style.display = 'none';
+        }
+        
+        // Logout
+        async function logout() {
+            try {
+                await fetch('/api/logout', {method: 'POST'});
+                window.location.href = '/';
+            } catch (error) {
+                console.error('Error logging out:', error);
+            }
+        }
+        
+        // Get user name
+        async function getUserName() {
+            try {
+                const response = await fetch('/api/user/profile');
+                const user = await response.json();
+                document.getElementById('user-name').textContent = `Hello, ${user.name}`;
+            } catch (error) {
+                console.error('Error getting user name:', error);
+            }
+        }
+        
+        // Initialize
+        getUserName();
+        loadDashboard();
+        
+        // Refresh every 30 seconds
+        setInterval(loadDashboard, 30000);
+    </script>
+</body>
+</html>
